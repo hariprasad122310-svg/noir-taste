@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root{
+    --bg: #0a0a0a;
+    --bg-soft: #141414;
+    --line: #2a2a2a;
+    --white: #f5f5f0;
+    --gray: #8a8a85;
+    --accent: #f5f5f0;
+  }
+
+  body{
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Poppins', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,.brand{ font-family:'Playfair Display', serif; }
+
+  /* ---------- Edit toolbar ---------- */
+  #editBar{
+    position: fixed; top:0; left:0; right:0; z-index:999;
+    display:flex; justify-content:center; gap:12px;
+    background: rgba(10,10,10,0.9);
+    border-bottom: 1px solid var(--line);
+    padding:10px;
+    backdrop-filter: blur(6px);
+  }
+  #editBar button{
+    background:transparent;
+    border:1px solid var(--white);
+    color:var(--white);
+    padding:8px 20px;
+    font-family:'Poppins',sans-serif;
+    font-size:13px;
+    letter-spacing:1px;
+    cursor:pointer;
+    border-radius:30px;
+    transition:.3s;
+  }
+  #editBar button:hover{ background:var(--white); color:var(--bg); }
+  #editBar #saveBtn{ background:var(--white); color:var(--bg); }
+  #editBar #saveBtn:hover{ background:var(--gray); }
+  #editBar span{ align-self:center; font-size:12px; color:var(--gray); }
+
+  [contenteditable="true"]{
+    outline: 1px dashed #555;
+    outline-offset: 4px;
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed; top:46px; left:0; right:0; z-index:900;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 20px 6%;
+    transition: .4s;
+    mix-blend-mode: difference;
+  }
+  nav.scrolled{ top:0; background:rgba(10,10,10,0.85); backdrop-filter:blur(8px); mix-blend-mode:normal; border-bottom:1px solid var(--line);}
+  .brand{ font-size:22px; font-weight:700; letter-spacing:2px; }
+  .navlinks{ display:flex; gap:36px; list-style:none; font-size:13px; letter-spacing:2px; text-transform:uppercase;}
+  .navlinks a{ color:var(--white); text-decoration:none; opacity:.75; transition:.3s; }
+  .navlinks a:hover{ opacity:1; border-bottom:1px solid var(--white); }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    height:100vh;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center;
+    position:relative;
+    padding: 0 6%;
+    border-bottom:1px solid var(--line);
+    background-size:cover;
+    background-position:center;
+    transition:.4s;
+  }
+  .hero.has-bg::after{
+    content:"";
+    position:absolute; inset:0;
+    background: rgba(0,0,0,0.6);
+    pointer-events:none;
+  }
+  .hero-bg-btn{
+    position:absolute; bottom:70px; z-index:5;
+    background:rgba(0,0,0,0.5); border:1px solid var(--white); color:var(--white);
+    padding:8px 18px; font-size:11px; letter-spacing:1px; border-radius:20px; cursor:pointer;
+    display:none;
+  }
+  .edit-mode .hero-bg-btn{ display:block; }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.05), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05), transparent 40%);
+    pointer-events:none;
+  }
+  .hero .tag{
+    letter-spacing:6px; font-size:12px; text-transform:uppercase; color:var(--gray); margin-bottom:22px;
+    position:relative; z-index:2;
+  }
+  .hero h1{
+    font-size: clamp(48px, 9vw, 120px);
+    font-weight:900;
+    line-height:0.95;
+    letter-spacing:-2px;
+    position:relative; z-index:2;
+  }
+  .hero h1 span{ color:var(--gray); font-style:italic; font-weight:400; }
+  .hero p{
+    max-width:560px; margin-top:26px; color:var(--gray); font-weight:300; font-size:16px;
+    position:relative; z-index:2;
+  }
+  .scrollhint{
+    position:absolute; bottom:36px; font-size:11px; letter-spacing:3px; color:var(--gray);
+    writing-mode: vertical-rl;
+    z-index:2;
+  }
+
+  section{ padding: 130px 6%; position:relative; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:60px; flex-wrap:wrap; gap:20px;}
+  .section-num{ font-size:13px; color:var(--gray); letter-spacing:3px; }
+  .section-head h2{ font-size: clamp(32px,5vw,56px); font-weight:700; }
+
+  /* ---------- About ---------- */
+  .about{ display:grid; grid-template-columns: 1fr 1fr; gap:80px; align-items:center; border-bottom:1px solid var(--line);}
+  .about-visual{
+    aspect-ratio: 4/5;
+    background: linear-gradient(160deg, var(--bg-soft), #050505);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-style:italic; color:var(--gray); font-size:20px;
+    position:relative;
+    overflow:hidden;
+    background-size:cover;
+    background-position:center;
+  }
+  .about-visual.has-bg{ font-size:0; }
+  .about-visual.has-bg::before{ content:""; position:absolute; inset:0; background:rgba(0,0,0,0.25); }
+  .about-visual::after{
+    content:"EST."; position:absolute; bottom:20px; right:20px; font-size:11px; letter-spacing:3px; color:var(--gray); z-index:2;
+  }
+  .about-visual .gal-overlay{ z-index:3; }
+  .about-text p{ color:var(--gray); font-weight:300; margin-bottom:20px; font-size:16px;}
+  .stats{ display:flex; gap:50px; margin-top:40px; }
+  .stat h3{ font-size:38px; }
+  .stat span{ font-size:12px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; }
+
+  /* ---------- Achievements ---------- */
+  .achievements{ border-bottom:1px solid var(--line); }
+  .ach-grid{ display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line);}
+  .ach-card{
+    background:var(--bg); padding:40px 30px; position:relative; transition:.4s;
+  }
+  .ach-card:hover{ background:var(--bg-soft); }
+  .ach-card .num{ font-family:'Playfair Display',serif; font-size:44px; color:var(--gray); font-style:italic; }
+  .ach-card h3{ font-size:19px; margin:14px 0 10px; font-weight:600; }
+  .ach-card p{ color:var(--gray); font-size:14px; font-weight:300; }
+  .ach-remove{
+    position:absolute; top:14px; right:14px; background:none; border:1px solid var(--line);
+    color:var(--gray); width:24px; height:24px; border-radius:50%; cursor:pointer; display:none; font-size:12px; line-height:1;
+  }
+  .edit-mode .ach-remove{ display:block; }
+  #addAch{
+    margin-top:26px; background:none; border:1px dashed var(--gray); color:var(--gray);
+    padding:12px 24px; cursor:pointer; letter-spacing:1px; font-size:13px; display:none;
+  }
+  .edit-mode #addAch{ display:inline-block; }
+
+  /* ---------- Menu ---------- */
+  .menu{ border-bottom:1px solid var(--line); }
+  .menu-list{ display:flex; flex-direction:column; }
+  .menu-item{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:26px 0; border-bottom:1px solid var(--line); gap:20px;
+  }
+  .menu-item .mi-left h3{ font-size:22px; font-weight:600; }
+  .menu-item .mi-left p{ color:var(--gray); font-size:13px; font-weight:300; margin-top:6px; max-width:480px; }
+  .menu-item .mi-price{ font-family:'Playfair Display',serif; font-size:22px; font-style:italic; white-space:nowrap; }
+
+  /* ---------- Gallery ---------- */
+  .gallery{ border-bottom:1px solid var(--line); }
+  .gal-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:14px; }
+  .gal-item{
+    aspect-ratio:1; background:var(--bg-soft); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:var(--gray); font-size:12px; letter-spacing:1px;
+    position:relative; overflow:hidden; cursor:default;
+  }
+  .gal-item:nth-child(2){ grid-row: span 2; aspect-ratio:auto; }
+  .gal-item img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .gal-item .gal-placeholder{ text-align:center; padding:10px; }
+  .gal-overlay{
+    position:absolute; inset:0; background:rgba(0,0,0,0.55);
+    display:none; align-items:center; justify-content:center; flex-direction:column; gap:8px;
+    cursor:pointer;
+  }
+  .edit-mode .gal-item .gal-overlay{ display:flex; }
+  .edit-mode .about-visual .gal-overlay{ display:flex; }
+  .gal-overlay span{ font-size:11px; letter-spacing:1px; color:var(--white); border:1px solid var(--white); padding:6px 14px; border-radius:20px; }
+  .gal-remove{
+    position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.6); border:1px solid var(--line);
+    color:var(--white); width:22px; height:22px; border-radius:50%; cursor:pointer; display:none; font-size:11px; line-height:1; z-index:2;
+  }
+  .edit-mode .gal-remove{ display:block; }
+  #addGalBtn{
+    margin-top:24px; background:none; border:1px dashed var(--gray); color:var(--gray);
+    padding:12px 24px; cursor:pointer; letter-spacing:1px; font-size:13px; display:none;
+  }
+  .edit-mode #addGalBtn{ display:inline-block; }
+
+  /* ---------- Contact ---------- */
+  .contact{ text-align:center; }
+  .contact h2{ font-size:clamp(32px,7vw,72px); max-width:800px; margin:0 auto 30px; }
+  .contact-info{ display:flex; justify-content:center; gap:60px; margin-top:50px; flex-wrap:wrap; }
+  .contact-info div{ text-align:left; }
+  .contact-info span{ font-size:11px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; }
+  .contact-info p{ font-size:16px; margin-top:8px; }
+
+  footer{ padding:30px 6%; text-align:center; color:var(--gray); font-size:12px; border-top:1px solid var(--line); letter-spacing:1px; }
+
+  @media(max-width:800px){
+    .about{ grid-template-columns:1fr; }
+    .gal-grid{ grid-template-columns:repeat(2,1fr); }
+    .navlinks{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="editBar">
+  <button id="editBtn">✎ Edit Mode</button>
+  <button id="saveBtn">💾 Save</button>
+  <button id="addMenuBtn" style="display:none;">+ Menu Item</button>
+  <span id="statusMsg"></span>
+</div>
+
+<nav id="nav">
+  <div class="brand" contenteditable="false" id="brandName">Noir&nbsp;&amp;&nbsp;Ivory</div>
+  <ul class="navlinks">
+    <li><a href="#about">Story</a></li>
+    <li><a href="#achievements">Achievements</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="heroSection">
+  <button class="hero-bg-btn" onclick="triggerBgUpload('hero')">🖼 Upload Background</button>
+  <div class="tag" contenteditable="false" id="heroTag">Fine Dining · Est. 2015</div>
+  <h1 contenteditable="false" id="heroTitle">Taste the <span>Art</span><br>of Silence</h1>
+  <p contenteditable="false" id="heroSub">A restaurant portfolio carved in black and white — where every dish tells a story and every achievement is earned in the kitchen.</p>
+  <div class="scrollhint">SCROLL</div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-visual" contenteditable="false" id="aboutVisualText">
+    <span id="aboutVisualLabel">Add photo caption / mood here</span>
+    <div class="gal-overlay" onclick="triggerBgUpload('about')"><span>Upload</span></div>
+  </div>
+  <div class="about-text">
+    <div class="section-num">01 — Our Story</div>
+    <h2 style="margin:14px 0 24px;">The Kitchen Behind the Craft</h2>
+    <p contenteditable="false" id="aboutPara1">Founded on the belief that great food deserves great restraint, our kitchen has spent a decade perfecting a menu built on precision, seasonality, and quiet confidence.</p>
+    <p contenteditable="false" id="aboutPara2">Every plate that leaves our pass carries the same philosophy — less noise, more flavor.</p>
+    <div class="stats">
+      <div class="stat"><h3 contenteditable="false" id="stat1">10+</h3><span>Years</span></div>
+      <div class="stat"><h3 contenteditable="false" id="stat2">25</h3><span>Signature Dishes</span></div>
+      <div class="stat"><h3 contenteditable="false" id="stat3">4.9</h3><span>Avg Rating</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="achievements" id="achievements">
+  <div class="section-head">
+    <div>
+      <div class="section-num">02 — Recognition</div>
+      <h2>Achievements</h2>
+    </div>
+  </div>
+  <div class="ach-grid" id="achGrid"></div>
+  <button id="addAch">+ Add Achievement</button>
+</section>
+
+<section class="menu" id="menu">
+  <div class="section-head">
+    <div>
+      <div class="section-num">03 — Selection</div>
+      <h2>Signature Menu</h2>
+    </div>
+  </div>
+  <div class="menu-list" id="menuList"></div>
+</section>
+
+<section class="gallery" id="gallery">
+  <div class="section-head">
+    <div>
+      <div class="section-num">04 — Ambience</div>
+      <h2>Gallery</h2>
+    </div>
+  </div>
+  <div class="gal-grid" id="galGrid"></div>
+  <button id="addGalBtn">+ Add Image</button>
+  <input type="file" id="galFileInput" accept="image/*" style="display:none;">
+  <input type="file" id="bgFileInput" accept="image/*" style="display:none;">
+</section>
+
+<section class="contact" id="contact">
+  <div class="section-num">05 — Visit Us</div>
+  <h2 contenteditable="false" id="contactHeading">Reserve your table for an evening you won't forget.</h2>
+  <div class="contact-info">
+    <div><span>Address</span><p contenteditable="false" id="cAddress">12 Marina Street, Chennai</p></div>
+    <div><span>Phone</span><p contenteditable="false" id="cPhone">+91 98765 43210</p></div>
+    <div><span>Hours</span><p contenteditable="false" id="cHours">6 PM – 12 AM, Tue–Sun</p></div>
+  </div>
+</section>
+
+<footer contenteditable="false" id="footerText">© 2026 Noir & Ivory Restaurant. All rights reserved.</footer>
+
+<script>
+/* ---------------- Default Data ---------------- */
+const defaultData = {
+  heroBg: null,
+  aboutBg: null,
+  brandName: "Noir &amp; Ivory",
+  heroTag: "Fine Dining · Est. 2015",
+  heroTitleHTML: "Taste the <span>Art</span><br>of Silence",
+  heroSub: "A restaurant portfolio carved in black and white — where every dish tells a story and every achievement is earned in the kitchen.",
+  aboutVisualText: "Add photo caption / mood here",
+  aboutPara1: "Founded on the belief that great food deserves great restraint, our kitchen has spent a decade perfecting a menu built on precision, seasonality, and quiet confidence.",
+  aboutPara2: "Every plate that leaves our pass carries the same philosophy — less noise, more flavor.",
+  stat1: "10+", stat2: "25", stat3: "4.9",
+  contactHeading: "Reserve your table for an evening you won't forget.",
+  cAddress: "12 Marina Street, Chennai",
+  cPhone: "+91 98765 43210",
+  cHours: "6 PM – 12 AM, Tue–Sun",
+  footerText: "© 2026 Noir & Ivory Restaurant. All rights reserved.",
+  achievements: [
+    {num:"01", title:"Michelin Recommended", desc:"Recognized for consistency and culinary excellence, 2023."},
+    {num:"02", title:"Best Fine Dining", desc:"City Food Awards, three years running."},
+    {num:"03", title:"Top 50 Restaurants", desc:"Featured in the national culinary guide, 2024."},
+    {num:"04", title:"Chef of the Year", desc:"Head chef honored by the regional culinary board."}
+  ],
+  menu: [
+    {name:"Charred Octopus", price:"₹850", desc:"Smoked paprika, citrus emulsion, crisp fennel."},
+    {name:"Truffle Risotto", price:"₹690", desc:"Aged parmesan, wild mushroom, black truffle shavings."},
+    {name:"Slow Roasted Lamb", price:"₹1150", desc:"Rosemary jus, charred baby vegetables."},
+    {name:"Dark Chocolate Fondant", price:"₹450", desc:"Vanilla bean ice cream, sea salt caramel."}
+  ],
+  gallery: [
+    {img:null, label:"Image 1"},
+    {img:null, label:"Image 2"},
+    {img:null, label:"Image 3"},
+    {img:null, label:"Image 4"},
+    {img:null, label:"Image 5"}
+  ]
+};
+
+let data = JSON.parse(JSON.stringify(defaultData));
+let editMode = false;
+const STORAGE_KEY = "restaurant_portfolio_data";
+
+/* ---------------- Render ---------------- */
+function renderAchievements(){
+  const grid = document.getElementById('achGrid');
+  grid.innerHTML = '';
+  data.achievements.forEach((a, i) => {
+    const card = document.createElement('div');
+    card.className = 'ach-card';
+    card.innerHTML = `
+      <button class="ach-remove" onclick="removeAch(${i})">✕</button>
+      <div class="num">${a.num}</div>
+      <h3 contenteditable="${editMode}" data-field="title" data-i="${i}">${a.title}</h3>
+      <p contenteditable="${editMode}" data-field="desc" data-i="${i}">${a.desc}</p>
+    `;
+    grid.appendChild(card);
+  });
+  attachAchListeners();
+}
+
+function renderMenu(){
+  const list = document.getElementById('menuList');
+  list.innerHTML = '';
+  data.menu.forEach((m, i) => {
+    const row = document.createElement('div');
+    row.className = 'menu-item';
+    row.innerHTML = `
+      <div class="mi-left">
+        <h3 contenteditable="${editMode}" data-mfield="name" data-i="${i}">${m.name}</h3>
+        <p contenteditable="${editMode}" data-mfield="desc" data-i="${i}">${m.desc}</p>
+      </div>
+      <div class="mi-price" contenteditable="${editMode}" data-mfield="price" data-i="${i}">${m.price}</div>
+    `;
+    list.appendChild(row);
+  });
+  attachMenuListeners();
+}
+
+function attachAchListeners(){
+  document.querySelectorAll('[data-field]').forEach(el=>{
+    el.addEventListener('input', e=>{
+      const i = e.target.dataset.i, field = e.target.dataset.field;
+      data.achievements[i][field] = e.target.innerText;
+    });
+  });
+}
+function attachMenuListeners(){
+  document.querySelectorAll('[data-mfield]').forEach(el=>{
+    el.addEventListener('input', e=>{
+      const i = e.target.dataset.i, field = e.target.dataset.mfield;
+      data.menu[i][field] = e.target.innerText;
+    });
+  });
+}
+
+function removeAch(i){
+  data.achievements.splice(i,1);
+  renderAchievements();
+}
+window.removeAch = removeAch;
+
+/* ---------------- Gallery ---------------- */
+let activeGalIndex = null;
+const galFileInput = document.getElementById('galFileInput');
+
+function renderGallery(){
+  const grid = document.getElementById('galGrid');
+  grid.innerHTML = '';
+  data.gallery.forEach((g, i) => {
+    const item = document.createElement('div');
+    item.className = 'gal-item';
+    item.innerHTML = `
+      ${data.gallery.length > 1 ? `<button class="gal-remove" onclick="removeGalImage(${i})">✕</button>` : ''}
+      ${g.img ? `<img src="${g.img}" alt="${g.label}">` : `<div class="gal-placeholder">${g.label}</div>`}
+      <div class="gal-overlay" onclick="triggerGalUpload(${i})"><span>${g.img ? 'Change' : 'Upload'}</span></div>
+    `;
+    grid.appendChild(item);
+  });
+}
+
+function triggerGalUpload(i){
+  if(!editMode) return;
+  activeGalIndex = i;
+  galFileInput.value = '';
+  galFileInput.click();
+}
+window.triggerGalUpload = triggerGalUpload;
+
+function removeGalImage(i){
+  data.gallery.splice(i,1);
+  renderGallery();
+}
+window.removeGalImage = removeGalImage;
+
+galFileInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file || activeGalIndex === null) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      // Compress/resize to keep storage small
+      const maxW = 900;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+      data.gallery[activeGalIndex].img = dataUrl;
+      renderGallery();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('addGalBtn').addEventListener('click', ()=>{
+  data.gallery.push({img:null, label:`Image ${data.gallery.length+1}`});
+  renderGallery();
+});
+
+/* ---------------- Section Backgrounds (Hero / About) ---------------- */
+const bgFileInput = document.getElementById('bgFileInput');
+let activeBgTarget = null;
+
+function triggerBgUpload(target){
+  if(!editMode) return;
+  activeBgTarget = target;
+  bgFileInput.value = '';
+  bgFileInput.click();
+}
+window.triggerBgUpload = triggerBgUpload;
+
+bgFileInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file || !activeBgTarget) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const maxW = 1400;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      if(activeBgTarget === 'hero'){ data.heroBg = dataUrl; }
+      if(activeBgTarget === 'about'){ data.aboutBg = dataUrl; }
+      applyBackgrounds();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function applyBackgrounds(){
+  const hero = document.getElementById('heroSection');
+  const about = document.getElementById('aboutVisualText');
+  if(data.heroBg){
+    hero.style.backgroundImage = `url(${data.heroBg})`;
+    hero.classList.add('has-bg');
+  } else {
+    hero.style.backgroundImage = '';
+    hero.classList.remove('has-bg');
+  }
+  if(data.aboutBg){
+    about.style.backgroundImage = `url(${data.aboutBg})`;
+    about.classList.add('has-bg');
+  } else {
+    about.style.backgroundImage = '';
+    about.classList.remove('has-bg');
+  }
+}
+
+document.getElementById('addAch').addEventListener('click', ()=>{
+  data.achievements.push({num: String(data.achievements.length+1).padStart(2,'0'), title:"New Achievement", desc:"Describe the achievement here."});
+  renderAchievements();
+});
+document.getElementById('addMenuBtn').addEventListener('click', ()=>{
+  data.menu.push({name:"New Dish", price:"₹0", desc:"Describe the dish here."});
+  renderMenu();
+});
+
+/* ---------------- Fill simple text fields ---------------- */
+function fillSimpleFields(){
+  document.getElementById('brandName').innerHTML = data.brandName;
+  document.getElementById('heroTag').innerText = data.heroTag;
+  document.getElementById('heroTitle').innerHTML = data.heroTitleHTML;
+  document.getElementById('heroSub').innerText = data.heroSub;
+  document.getElementById('aboutVisualLabel').innerText = data.aboutVisualText;
+  document.getElementById('aboutPara1').innerText = data.aboutPara1;
+  document.getElementById('aboutPara2').innerText = data.aboutPara2;
+  document.getElementById('stat1').innerText = data.stat1;
+  document.getElementById('stat2').innerText = data.stat2;
+  document.getElementById('stat3').innerText = data.stat3;
+  document.getElementById('contactHeading').innerText = data.contactHeading;
+  document.getElementById('cAddress').innerText = data.cAddress;
+  document.getElementById('cPhone').innerText = data.cPhone;
+  document.getElementById('cHours').innerText = data.cHours;
+  document.getElementById('footerText').innerText = data.footerText;
+}
+
+const simpleIds = ['brandName','heroTag','heroSub','aboutVisualText','aboutPara1','aboutPara2','stat1','stat2','stat3','contactHeading','cAddress','cPhone','cHours','footerText'];
+function syncSimpleFieldsToData(){
+  data.brandName = document.getElementById('brandName').innerHTML;
+  data.heroTag = document.getElementById('heroTag').innerText;
+  data.heroTitleHTML = document.getElementById('heroTitle').innerHTML;
+  data.heroSub = document.getElementById('heroSub').innerText;
+  data.aboutVisualText = document.getElementById('aboutVisualLabel').innerText;
+  data.aboutPara1 = document.getElementById('aboutPara1').innerText;
+  data.aboutPara2 = document.getElementById('aboutPara2').innerText;
+  data.stat1 = document.getElementById('stat1').innerText;
+  data.stat2 = document.getElementById('stat2').innerText;
+  data.stat3 = document.getElementById('stat3').innerText;
+  data.contactHeading = document.getElementById('contactHeading').innerText;
+  data.cAddress = document.getElementById('cAddress').innerText;
+  data.cPhone = document.getElementById('cPhone').innerText;
+  data.cHours = document.getElementById('cHours').innerText;
+  data.footerText = document.getElementById('footerText').innerText;
+}
+
+/* ---------------- Edit mode toggle ---------------- */
+const editableIds = ['brandName','heroTag','heroTitle','heroSub','aboutVisualLabel','aboutPara1','aboutPara2','stat1','stat2','stat3','contactHeading','cAddress','cPhone','cHours','footerText'];
+
+function setEditMode(on){
+  editMode = on;
+  document.body.classList.toggle('edit-mode', on);
+  editableIds.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.setAttribute('contenteditable', on);
+  });
+  document.getElementById('addMenuBtn').style.display = on ? 'inline-block' : 'none';
+  document.getElementById('editBtn').innerText = on ? '✓ Editing…' : '✎ Edit Mode';
+  renderAchievements();
+  renderMenu();
+  renderGallery();
+}
+
+document.getElementById('editBtn').addEventListener('click', ()=>{
+  setEditMode(!editMode);
+});
+
+/* ---------------- Save / Load using window.storage ---------------- */
+async function saveData(){
+  syncSimpleFieldsToData();
+  const status = document.getElementById('statusMsg');
+  const payload = JSON.stringify(data);
+  try{
+    if(window.storage && typeof window.storage.set === 'function'){
+      const result = await window.storage.set(STORAGE_KEY, payload);
+      if(!result) throw new Error('storage.set returned empty result');
+      status.innerText = "Saved ✓";
+    } else {
+      throw new Error('window.storage not available');
+    }
+  }catch(err){
+    // Fallback: plain browser localStorage (works when file is opened directly in a browser)
+    try{
+      localStorage.setItem(STORAGE_KEY, payload);
+      status.innerText = "Saved (local) ✓";
+    }catch(err2){
+      status.innerText = "Save failed: " + (err2.message || err2);
+      console.error('Save failed:', err, err2);
+    }
+  }
+  setTimeout(()=> status.innerText = '', 2500);
+}
+
+async function loadData(){
+  let loaded = false;
+  try{
+    if(window.storage && typeof window.storage.get === 'function'){
+      const res = await window.storage.get(STORAGE_KEY);
+      if(res && res.value){
+        data = JSON.parse(res.value);
+        loaded = true;
+      }
+    }
+  }catch(err){
+    console.log('window.storage not available or empty, trying localStorage fallback.');
+  }
+  if(!loaded){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){ data = JSON.parse(raw); }
+    }catch(err){
+      console.log('No saved data found anywhere, using defaults.');
+    }
+  }
+  fillSimpleFields();
+  renderAchievements();
+  renderMenu();
+  renderGallery();
+  applyBackgrounds();
+}
+
+document.getElementById('saveBtn').addEventListener('click', saveData);
+
+/* ---------------- Nav scroll effect ---------------- */
+window.addEventListener('scroll', ()=>{
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 80);
+});
+
+/* ---------------- Init ---------------- */
+loadData();
+</script>
+
+</body>
+</html>
